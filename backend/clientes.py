@@ -1,3 +1,7 @@
+from autenticacion import (
+    obtener_usuario_actual,
+    requerir_administrador,
+)
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -36,7 +40,12 @@ class ClienteRespuesta(BaseModel):
     creado_en: datetime
 
 
-@router.post("", response_model=ClienteRespuesta, status_code=201)
+@router.post(
+    "",
+    response_model=ClienteRespuesta,
+    status_code=201,
+    dependencies=[Depends(requerir_administrador)],
+)
 def crear_cliente(
     datos: ClienteCrear,
     db: Session = Depends(obtener_db),
@@ -65,7 +74,11 @@ def crear_cliente(
     return cliente
 
 
-@router.get("", response_model=list[ClienteRespuesta])
+@router.get(
+    "",
+    response_model=list[ClienteRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def listar_clientes(
     dni: str | None = Query(
         default=None,
@@ -90,7 +103,11 @@ def listar_clientes(
     return db.scalars(consulta).all()
 
 
-@router.get("/{cliente_id}", response_model=ClienteRespuesta)
+@router.get(
+    "/{cliente_id}",
+    response_model=ClienteRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def obtener_cliente(
     cliente_id: int,
     db: Session = Depends(obtener_db),

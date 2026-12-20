@@ -1,3 +1,4 @@
+from autenticacion import obtener_usuario_actual, requerir_administrador
 from datetime import datetime
 from typing import Literal
 
@@ -118,7 +119,12 @@ class OrdenRespuesta(BaseModel):
     costo_real: float | None
 
 
-@router.post("", response_model=OrdenRespuesta, status_code=201)
+@router.post(
+    "",
+    response_model=OrdenRespuesta,
+    status_code=201,
+    dependencies=[Depends(requerir_administrador)],
+)
 def crear_orden(
     datos: OrdenCrear,
     db: Session = Depends(obtener_db),
@@ -155,7 +161,11 @@ def crear_orden(
     return orden
 
 
-@router.get("", response_model=list[OrdenRespuesta])
+@router.get(
+    "",
+    response_model=list[OrdenRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def listar_ordenes(
     equipo_id: int | None = Query(default=None, gt=0),
     estado: Literal[
@@ -186,7 +196,11 @@ def listar_ordenes(
 
     return db.scalars(consulta).all()
 
-@router.get("/{orden_id}", response_model=OrdenRespuesta)
+@router.get(
+    "/{orden_id}",
+    response_model=OrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def obtener_orden(
     orden_id: int,
     db: Session = Depends(obtener_db),
@@ -204,6 +218,7 @@ def obtener_orden(
 @router.get(
     "/{orden_id}/sugerencias",
     response_model=SugerenciasOrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def obtener_sugerencias_orden(
     orden_id: int,
@@ -231,6 +246,7 @@ def obtener_sugerencias_orden(
 @router.patch(
     "/{orden_id}/diagnostico",
     response_model=OrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def confirmar_diagnostico(
     orden_id: int,
@@ -293,6 +309,7 @@ def confirmar_diagnostico(
 @router.get(
     "/{orden_id}/historial",
     response_model=list[HistorialRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def consultar_historial(
     orden_id: int,
@@ -320,6 +337,7 @@ def consultar_historial(
 @router.patch(
     "/{orden_id}/estado",
     response_model=OrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def cambiar_estado(
     orden_id: int,
@@ -387,6 +405,7 @@ def cambiar_estado(
 @router.post(
     "/{orden_id}/estimacion",
     response_model=OrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def estimar_orden(
     orden_id: int,
@@ -457,6 +476,7 @@ def estimar_orden(
 @router.patch(
     "/{orden_id}/costo-real",
     response_model=OrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def registrar_costo_real(
     orden_id: int,
@@ -503,6 +523,7 @@ def comparar_valores(estimado, real, decimales):
 @router.get(
     "/{orden_id}/comparacion",
     response_model=ComparacionOrdenRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def consultar_comparacion(
     orden_id: int,
@@ -554,6 +575,7 @@ class ObservacionRespuesta(BaseModel):
     "/{orden_id}/observaciones",
     response_model=ObservacionRespuesta,
     status_code=201,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def registrar_observacion(
     orden_id: int,
@@ -607,6 +629,7 @@ def registrar_observacion(
 @router.get(
     "/{orden_id}/observaciones",
     response_model=list[ObservacionRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def listar_observaciones(
     orden_id: int,
@@ -647,6 +670,7 @@ class OrdenDetalleRespuesta(BaseModel):
 @router.get(
     "/{orden_id}/detalle",
     response_model=OrdenDetalleRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def obtener_detalle_orden(
     orden_id: int,
@@ -723,6 +747,7 @@ class HistorialEstimacionRespuesta(BaseModel):
 @router.get(
     "/{orden_id}/estimaciones",
     response_model=list[HistorialEstimacionRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
 )
 def consultar_historial_estimaciones(
     orden_id: int,

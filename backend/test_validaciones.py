@@ -9,10 +9,16 @@ from datetime import datetime, timedelta
 
 import main
 from database import Base, obtener_db
-from models import Tecnico
+from models import Tecnico, Usuario
+from seguridad import crear_hash_password
 
 
 class PruebasValidaciones(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.password_admin = "Cuenta ficticia para pruebas de validaciones"
+        cls.hash_admin = crear_hash_password(cls.password_admin)
+
     def setUp(self):
         # Cada prueba utiliza una base nueva que existe solo en memoria.
         motor = create_engine(
@@ -54,6 +60,25 @@ class PruebasValidaciones(unittest.TestCase):
             sesion.commit()
             sesion.refresh(tecnico)
             self.tecnico_id = tecnico.id
+
+        with SesionPrueba() as sesion:
+            sesion.add(Usuario(
+                nombre_usuario="admin_validaciones",
+                password_hash=self.hash_admin,
+                rol="administrador",
+                activo=True,
+                tecnico_id=None,
+            ))
+            sesion.commit()
+
+        acceso = self.api.post("/auth/login", json={
+            "nombre_usuario": "admin_validaciones",
+            "password": self.password_admin,
+        })
+        self.assertEqual(acceso.status_code, 200)
+        self.api.headers["Authorization"] = (
+            "Bearer " + acceso.json()["access_token"]
+        )
 
         self.datos_cliente = {
             "nombre": "Cliente automatizado",

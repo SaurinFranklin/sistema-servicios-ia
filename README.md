@@ -11,13 +11,14 @@ sus hallazgos.
 
 ## Estado del proyecto
 
-Revisión: 3 de noviembre de 2026.
+Revisión: 20 de diciembre de 2026.
 
 - Flujo principal implementado en la interfaz web.
 - Pruebas manuales realizadas desde la interfaz y Swagger.
-- 18 pruebas automatizadas de la API aprobadas localmente.
-- Automatización en GitHub Actions incluida en esta actualización;
-  primera ejecución remota pendiente de verificar.
+- 32 pruebas automatizadas de la API aprobadas localmente.
+- Acceso con inicio de sesión y control de permisos por rol.
+- Automatización en GitHub Actions incluida; se verifica en la
+  pestaña Actions del repositorio.
 
 El sistema utiliza datos de prueba y modelos entrenados con datos
 sintéticos. Sus resultados no equivalen a una validación en un taller real.
@@ -52,6 +53,13 @@ sintéticos. Sus resultados no equivalen a una validación en un taller real.
 - Comparación entre valores estimados y reales.
 - Historial de estimaciones con fecha, datos de entrada y huellas SHA-256
   de los modelos utilizados.
+- Inicio de sesión con contraseña cifrada y cierre de sesión.
+- Sesiones con token que vencen a la hora y consultas de la cuenta activa.
+- Dos roles: administrador y técnico.
+- Las consultas y los cambios de las órdenes exigen una sesión iniciada.
+- El alta de clientes, equipos y órdenes es exclusiva del administrador.
+- El técnico consulta las órdenes y registra diagnóstico, observaciones,
+  estimaciones, estados y costo real.
 
 ## Organización
 
@@ -64,19 +72,24 @@ backend/
   database.py              Conexión y sesiones
   models.py                Modelos de las tablas
   crear_bd.py              Creación de tablas faltantes
+  crear_admin.py           Creación de una cuenta administradora
+  autenticacion.py         Sesiones, permisos y cuenta activa
+  seguridad.py             Cifrado y verificación de contraseñas
   clientes.py              Operaciones de clientes
   equipos.py               Operaciones de equipos
   tecnicos.py              Consulta de técnicos
   ordenes.py               Flujo de órdenes
   clasificador.py          Inferencia de categorías
   estimador.py             Inferencia de tiempo y costo
-  test_validaciones.py     Suite automatizada de la API
+  test_validaciones.py     Suite de reglas del sistema
+  test_autenticacion.py    Suite de acceso y permisos
   requirements.txt         Registro del entorno de desarrollo
   requirements-ci.txt      Dependencias para ejecutar las pruebas en CI
 
 frontend/
   index.html               Estructura de la interfaz
   estilos.css              Estilos
+  acceso.js                Inicio y cierre de sesión
   app.js                   Interacción con la API
 
 ml/
@@ -129,16 +142,52 @@ No constituye por sí solo una guía de instalación reproducible.
 La instalación limpia de la aplicación completa sigue pendiente
 de documentar y verificar.
 
+### Acceso al sistema
+
+La interfaz solicita usuario y contraseña antes de mostrar los datos.
+El token solo se conserva en memoria; recargar la página requiere
+volver a iniciar sesión.
+
+Para crear la primera cuenta administradora:
+
+```bash
+cd /home/saurin/sistema-servicios-ia/backend
+/home/saurin/sistema-servicios-ia/backend/venv/bin/python crear_admin.py
+```
+
+El script pide el nombre de usuario, la contraseña y su repetición.
+La contraseña debe tener entre 15 y 128 caracteres. El nombre admite
+letras sin tilde, números, punto, guion o guion bajo, de 3 a 50
+caracteres, y se guarda en minúsculas.
+
+Las contraseñas se cifran con Argon2; la base almacena únicamente
+el cifrado. La sesión dura una hora y se invalida al cerrarla.
+
+### Permisos por rol
+
+| Operación | Administrador | Técnico |
+|---|---|---|
+| Consultar clientes, equipos, técnicos y órdenes | Sí | Sí |
+| Registrar cliente, equipo u orden | Sí | No |
+| Confirmar diagnóstico y asignar técnico | Sí | Sí |
+| Registrar observaciones y estimaciones | Sí | Sí |
+| Avanzar estados y registrar el costo real | Sí | Sí |
+
+Las peticiones sin sesión válida reciben `401`. Las operaciones
+reservadas al administrador reciben `403` cuando las realiza un
+técnico.
+
 ## Flujo de trabajo
 
-1. Registrar al cliente y su equipo.
-2. Crear la orden con la descripción del cliente.
-3. Consultar las sugerencias de IA.
-4. Asignar técnico y confirmar la categoría.
-5. Registrar observaciones.
-6. Indicar los tipos de repuesto previstos y calcular estimaciones.
-7. Registrar reparación, servicio listo y entrega.
-8. Guardar el importe final y consultar las diferencias.
+1. Iniciar sesión con una cuenta administradora o de técnico.
+2. Registrar al cliente y su equipo.
+3. Crear la orden con la descripción del cliente.
+4. Consultar las sugerencias de IA.
+5. Asignar técnico y confirmar la categoría.
+6. Registrar observaciones.
+7. Indicar los tipos de repuesto previstos y calcular estimaciones.
+8. Registrar reparación, servicio listo y entrega.
+9. Guardar el importe final y consultar las diferencias.
 
 ```text
 Recibido → Diagnóstico → En reparación → Listo → Entregado
@@ -166,7 +215,8 @@ La descripción del cliente se conserva separada de las observaciones
 técnicas. Cada observación registra técnico y fecha.
 
 Seleccionar un técnico identifica la asignación, pero no autentica
-a la persona que utiliza el sistema.
+a la persona que utiliza el sistema. La cuenta autenticada es la que
+determina quién realiza cada operación.
 
 ## Inteligencia artificial
 
@@ -232,7 +282,9 @@ internos del taller.
 
 ## Pruebas automatizadas
 
-La suite contiene 18 pruebas que verifican:
+La suite contiene 32 pruebas repartidas en dos archivos.
+
+`test_validaciones.py` verifica 19 reglas del sistema:
 
 - Rechazo de descripciones vacías, DNI duplicado y órdenes inexistentes.
 - Restricciones de estados, costos y observaciones.
@@ -246,6 +298,20 @@ La suite contiene 18 pruebas que verifican:
 - Comparaciones con valores pendientes, positivos, negativos y cero.
 - Conservación del historial al cambiar el diagnóstico y recalcular.
 
+`test_autenticacion.py` verifica 13 casos de acceso:
+
+- Inicio de sesión correcto e incorrecto, y cuenta desactivada.
+- Rechazo de tokens ausentes, inventados o alterados.
+- Vencimiento de la sesión a la hora exacta.
+- Cierre de sesión que invalida solo la sesión utilizada.
+- Consulta de la cuenta sin exponer la contraseña.
+- Rechazo de consultas y modificaciones sin sesión.
+- Conservación de los datos cuando no hay sesión.
+- Alta de cliente, equipo y orden permitida al administrador.
+- Alta rechazada con `403` para el técnico.
+- Permiso del técnico para consultar y modificar órdenes.
+- Aplicación de un cambio de rol a la sesión existente.
+
 Cada prueba crea una base SQLite nueva en memoria.
 Las respuestas de clasificación y estimación se simulan mediante mocks.
 
@@ -256,13 +322,13 @@ sus pesos ni el funcionamiento de la interfaz en un navegador.
 
 ```bash
 cd /home/saurin/sistema-servicios-ia/backend
-/home/saurin/sistema-servicios-ia/backend/venv/bin/python -m unittest -v test_validaciones
+/home/saurin/sistema-servicios-ia/backend/venv/bin/python -m unittest -v test_validaciones test_autenticacion
 ```
 
-Resultado local reportado el 3 de noviembre de 2026:
+Resultado local reportado el 20 de diciembre de 2026:
 
 ```text
-Ran 18 tests in 1.628s
+Ran 32 tests in 6.322s
 
 OK
 ```
@@ -295,6 +361,16 @@ En Swagger se verificaron:
 | Costo negativo | 422 |
 | Observación después de entregar | 409 |
 
+Comprobaciones de acceso realizadas contra el servidor en ejecución:
+
+| Caso | Respuesta |
+|---|---:|
+| Contraseña incorrecta | 401 |
+| Consulta de órdenes sin token | 401 |
+| Cambio de estado sin token | 401 |
+| Alta de cliente sin token | 401 |
+| Interfaz sin sesión | Muestra el formulario de acceso |
+
 ### Ejemplo de prueba: orden 4006
 
 | Concepto | Estimado | Real | Diferencia |
@@ -311,7 +387,11 @@ evaluación del modelo en una reparación real.
 
 ## Limitaciones y próximos pasos
 
-- No existe inicio de sesión ni control de permisos por rol.
+- Las cuentas se crean con `crear_admin.py`; no hay una pantalla de
+  administración de usuarios ni cambio de contraseña.
+- Las sesiones vencidas se conservan en la base y no se purgan.
+- La comunicación se realiza por HTTP local; en un despliegue público
+  se requiere HTTPS para proteger el token.
 - Los modelos utilizan datos sintéticos y presentan errores conocidos.
 - Los registros nuevos no reentrenan automáticamente los modelos.
 - Falta automatizar pruebas de la interfaz e inferencia real.

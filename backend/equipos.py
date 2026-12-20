@@ -1,3 +1,7 @@
+from autenticacion import (
+    obtener_usuario_actual,
+    requerir_administrador,
+)
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -36,7 +40,12 @@ class EquipoRespuesta(BaseModel):
     serie: str | None
 
 
-@router.post("", response_model=EquipoRespuesta, status_code=201)
+@router.post(
+    "",
+    response_model=EquipoRespuesta,
+    status_code=201,
+    dependencies=[Depends(requerir_administrador)],
+)
 def crear_equipo(
     datos: EquipoCrear,
     db: Session = Depends(obtener_db),
@@ -58,7 +67,11 @@ def crear_equipo(
     return equipo
 
 
-@router.get("", response_model=list[EquipoRespuesta])
+@router.get(
+    "",
+    response_model=list[EquipoRespuesta],
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def listar_equipos(
     cliente_id: int | None = Query(default=None, gt=0),
     limite: int = Query(default=20, ge=1, le=100),
@@ -80,7 +93,11 @@ def listar_equipos(
     return db.scalars(consulta).all()
 
 
-@router.get("/{equipo_id}", response_model=EquipoRespuesta)
+@router.get(
+    "/{equipo_id}",
+    response_model=EquipoRespuesta,
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def obtener_equipo(
     equipo_id: int,
     db: Session = Depends(obtener_db),

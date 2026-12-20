@@ -1,5 +1,6 @@
 from datetime import datetime
 from sqlalchemy import String, Integer, Float, Text, DateTime, ForeignKey, JSON
+from sqlalchemy import Boolean, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
@@ -156,3 +157,63 @@ class HistorialEstimacion(Base):
 
     modelo_tiempo_sha256: Mapped[str] = mapped_column(String(64))
     modelo_costo_sha256: Mapped[str] = mapped_column(String(64))
+
+class Usuario(Base):
+    __tablename__ = "usuarios"
+
+    __table_args__ = (
+        CheckConstraint(
+            "rol IN ('administrador', 'tecnico')",
+            name="ck_usuario_rol",
+        ),
+        CheckConstraint(
+            "(rol = 'administrador' AND tecnico_id IS NULL) OR "
+            "(rol = 'tecnico' AND tecnico_id IS NOT NULL)",
+            name="ck_usuario_vinculo_tecnico",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    nombre_usuario: Mapped[str] = mapped_column(
+        String(50),
+        unique=True,
+    )
+
+    password_hash: Mapped[str] = mapped_column(Text)
+
+    rol: Mapped[str] = mapped_column(String(20))
+
+    activo: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+    )
+
+    tecnico_id: Mapped[int | None] = mapped_column(
+        ForeignKey("tecnicos.id"),
+        unique=True,
+        nullable=True,
+    )
+
+    creado_en: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.now,
+    )
+
+    tecnico: Mapped["Tecnico | None"] = relationship()
+
+class SesionUsuario(Base):
+    __tablename__ = "sesiones_usuarios"
+
+    token_hash: Mapped[str] = mapped_column(
+        String(64),
+        primary_key=True,
+    )
+
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("usuarios.id"),
+        index=True,
+    )
+
+    # Esta fecha se almacena en UTC.
+    fecha_expiracion: Mapped[datetime] = mapped_column(DateTime)

@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Órdenes | Servicio técnico</title>
-  <link rel="stylesheet" href="./estilos.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./estilos.css?v=acceso1">
+  <script src="./acceso.js?v=permisos1" defer></script>
+  <script src="./app.js?v=acceso1" defer></script>
 </head>
 <body>
   <header class="cabecera">
@@ -13,16 +14,46 @@
     <span>Gestión del taller</span>
   </header>
 
-  <main>
+  <section id="panel-acceso" class="panel acceso" aria-labelledby="titulo-acceso">
+    <h1 id="titulo-acceso">Iniciar sesión</h1>
+    <p>Accede con tu cuenta del taller.</p>
+    <form id="formulario-acceso">
+      <fieldset id="campos-acceso">
+        <legend class="solo-lectores">Datos de acceso</legend>
+        <label class="campo" for="usuario-acceso">
+          Usuario
+          <input id="usuario-acceso" name="username" type="text"
+                 autocomplete="username" minlength="3" maxlength="50"
+                 autocapitalize="none" spellcheck="false" required>
+        </label>
+        <label class="campo" for="password-acceso">
+          Contraseña
+          <input id="password-acceso" name="password" type="password"
+                 autocomplete="current-password" minlength="15"
+                 maxlength="128" required>
+        </label>
+        <button type="submit">Entrar</button>
+      </fieldset>
+      <p id="mensaje-acceso" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="barra-sesion" class="barra-sesion" aria-label="Sesión actual" hidden>
+    <strong id="identidad-sesion"></strong>
+    <button id="cerrar-sesion" type="button">Cerrar sesión</button>
+    <p id="mensaje-sesion" role="status" aria-live="polite"></p>
+  </section>
+
+  <main id="aplicacion" hidden>
     <div class="encabezado">
       <div>
-        <h1>Órdenes de servicio</h1>
+        <h1 id="titulo-aplicacion" tabindex="-1">Órdenes de servicio</h1>
         <p>Consulta las ordenes y revisa sus avances.</p>
       </div>
       <button id="actualizar" type="button">Actualizar lista</button>
     </div>
 
-    <div class="altas">
+    <div class="altas" data-solo-administrador>
         <details class="panel">
         <summary>Registrar cliente</summary>
 
@@ -116,7 +147,7 @@
     </details>
 </div>  
 
-    <section class="panel nueva-orden" aria-labelledby="titulo-nueva">
+    <section class="panel nueva-orden" aria-labelledby="titulo-nueva" data-solo-administrador>
   <h2 id="titulo-nueva">Nueva orden de servicio</h2>
 
   <form id="formulario-orden">

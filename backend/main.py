@@ -1,14 +1,16 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from clientes import router as clientes_router
 from equipos import router as equipos_router
 from ordenes import router as ordenes_router
 from pathlib import Path
+from autenticacion import router as autenticacion_router
 from fastapi.staticfiles import StaticFiles
 from tecnicos import router as tecnicos_router
 from pydantic import BaseModel, ConfigDict, Field
 
+from autenticacion import obtener_usuario_actual
 from clasificador import cargar_modelos, sugerir_fallas
 
 
@@ -50,7 +52,11 @@ def inicio():
     }
 
 
-@app.post("/ia/clasificar", response_model=list[Sugerencia])
+@app.post(
+    "/ia/clasificar",
+    response_model=list[Sugerencia],
+    dependencies=[Depends(obtener_usuario_actual)],
+)
 def clasificar(solicitud: SolicitudClasificacion):
     return sugerir_fallas(
         texto=solicitud.descripcion,
@@ -69,3 +75,4 @@ app.include_router(clientes_router)
 app.include_router(equipos_router)
 app.include_router(ordenes_router)
 app.include_router(tecnicos_router)
+app.include_router(autenticacion_router)

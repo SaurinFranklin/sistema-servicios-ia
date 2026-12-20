@@ -64,7 +64,7 @@ async function consultar(ruta) {
   let respuesta;
 
   try {
-    respuesta = await fetch(ruta);
+    respuesta = await window.sesionAPI.fetch(ruta);
   } catch {
     throw new Error(
       "No se pudo conectar. Comprueba que el servidor siga encendido."
@@ -343,7 +343,7 @@ formularioBusqueda.addEventListener("submit", async (evento) => {
   }
 });
 
-cargarOrdenes();
+window.addEventListener("sesion-iniciada", () => cargarOrdenes());
 
 const formularioOrden = document.querySelector("#formulario-orden");
 const camposOrden = document.querySelector("#campos-orden");
@@ -412,7 +412,7 @@ formularioOrden.addEventListener("submit", async (evento) => {
     let respuesta;
 
     try {
-      respuesta = await fetch("/ordenes", {
+      respuesta = await window.sesionAPI.fetch("/ordenes", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -672,7 +672,7 @@ async function agregarFormularioDiagnostico(orden, turnoDetalle) {
       let respuesta;
 
       try {
-        respuesta = await fetch(`/ordenes/${orden.id}/diagnostico`, {
+        respuesta = await window.sesionAPI.fetch(`/ordenes/${orden.id}/diagnostico`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -824,7 +824,7 @@ function agregarFormularioObservacion(orden, turnoDetalle) {
       let respuesta;
 
       try {
-        respuesta = await fetch(`/ordenes/${orden.id}/observaciones`, {
+        respuesta = await window.sesionAPI.fetch(`/ordenes/${orden.id}/observaciones`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -957,7 +957,7 @@ function agregarFormularioEstimacion(orden, turnoDetalle) {
       let respuesta;
 
       try {
-        respuesta = await fetch(`/ordenes/${orden.id}/estimacion`, {
+        respuesta = await window.sesionAPI.fetch(`/ordenes/${orden.id}/estimacion`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1069,7 +1069,7 @@ function agregarCambioEstado(orden, turnoDetalle) {
       let respuesta;
 
       try {
-        respuesta = await fetch(`/ordenes/${orden.id}/estado`, {
+        respuesta = await window.sesionAPI.fetch(`/ordenes/${orden.id}/estado`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -1176,7 +1176,7 @@ function agregarFormularioCostoReal(orden, turnoDetalle) {
       let respuesta;
 
       try {
-        respuesta = await fetch(`/ordenes/${orden.id}/costo-real`, {
+        respuesta = await window.sesionAPI.fetch(`/ordenes/${orden.id}/costo-real`, {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
@@ -1445,7 +1445,7 @@ function configurarRegistro(
       let respuesta;
 
       try {
-        respuesta = await fetch(ruta, {
+        respuesta = await window.sesionAPI.fetch(ruta, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
