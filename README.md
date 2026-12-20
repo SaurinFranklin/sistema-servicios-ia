@@ -177,6 +177,10 @@ Las peticiones sin sesión válida reciben `401`. Las operaciones
 reservadas al administrador reciben `403` cuando las realiza un
 técnico.
 
+Para probar los endpoints protegidos en Swagger se usa el botón
+`Authorize` e introduce el token devuelto por `POST /auth/login`,
+sin la palabra `Bearer` delante.
+
 ## Flujo de trabajo
 
 1. Iniciar sesión con una cuenta administradora o de técnico.
