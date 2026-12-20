@@ -42,6 +42,13 @@ function elemento(etiqueta, texto) {
   return nodo;
 }
 
+// Insignia con el color propio de cada etapa del flujo de servicio.
+function insigniaEstado(clave) {
+  const nodo = elemento("span", estados[clave] ?? clave);
+  nodo.className = `estado estado-${clave}`;
+  return nodo;
+}
+
 function mostrarMensaje(nodo, texto, error = false) {
   nodo.textContent = texto;
   nodo.classList.toggle("error", error);
@@ -88,10 +95,11 @@ function agregarSeccion(titulo, campos) {
   const lista = elemento("dl");
 
   for (const [nombre, valor] of campos) {
-    lista.append(
-      elemento("dt", nombre),
-      elemento("dd", valor ?? "Sin registrar")
-    );
+    const dato = elemento("dd");
+    if (valor instanceof Node) dato.append(valor);
+    else dato.textContent = valor ?? "Sin registrar";
+
+    lista.append(elemento("dt", nombre), dato);
   }
 
   detalle.append(lista);
@@ -123,7 +131,7 @@ async function verDetalle(id) {
     const { orden, cliente, equipo, tecnico, observaciones, historial } = datos;
 
     agregarSeccion("Servicio", [
-      ["Estado", estados[orden.estado] ?? orden.estado],
+      ["Estado", insigniaEstado(orden.estado)],
       ["Prioridad", orden.prioridad],
       ["Descripción del cliente", orden.descripcion_falla],
       ["Categoría confirmada",
@@ -241,17 +249,14 @@ async function cargarOrdenes(nuevaPagina = 0) {
       const fila = elemento("tr");
       fila.dataset.id = orden.id;
 
-      const estado = elemento(
-        "span",
-        estados[orden.estado] ?? orden.estado
-      );
-      estado.className = "estado";
+      const estado = insigniaEstado(orden.estado);
 
       const celdaEstado = elemento("td");
       celdaEstado.append(estado);
 
       const boton = elemento("button", "Ver detalle");
       boton.type = "button";
+      boton.className = "secundario";
       boton.setAttribute(
         "aria-label",
         `Ver detalle de la orden ${orden.id}`
@@ -490,6 +495,7 @@ function agregarSugerenciasIA(ordenId, turnoDetalle) {
 
   const boton = elemento("button", "Consultar sugerencias de IA");
   boton.type = "button";
+  boton.className = "ia-accion";
 
   const mensaje = elemento("p");
   mensaje.setAttribute("role", "status");
@@ -1597,6 +1603,7 @@ function agregarHistorialEstimaciones(orden, turnoDetalle) {
 
   const boton = elemento("button", "Cargar más");
   boton.type = "button";
+  boton.className = "secundario";
   boton.hidden = true;
 
   seccion.append(titulo, explicacion, mensaje, lista, boton);

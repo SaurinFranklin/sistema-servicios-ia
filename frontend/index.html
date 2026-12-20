@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Órdenes | Servicio técnico</title>
-  <link rel="stylesheet" href="./estilos.css?v=acceso1">
-  <script src="./acceso.js?v=permisos1" defer></script>
-  <script src="./app.js?v=acceso1" defer></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./estilos.css?v=diseno1">
+  <script src="./acceso.js?v=diseno1" defer></script>
+  <script src="./app.js?v=diseno1" defer></script>
 </head>
 <body>
   <header class="cabecera">
@@ -40,7 +41,9 @@
 
   <section id="barra-sesion" class="barra-sesion" aria-label="Sesión actual" hidden>
     <strong id="identidad-sesion"></strong>
-    <button id="cerrar-sesion" type="button">Cerrar sesión</button>
+    <button id="cerrar-sesion" class="secundario" type="button">
+      Cerrar sesión
+    </button>
     <p id="mensaje-sesion" role="status" aria-live="polite"></p>
   </section>
 
@@ -50,103 +53,12 @@
         <h1 id="titulo-aplicacion" tabindex="-1">Órdenes de servicio</h1>
         <p>Consulta las ordenes y revisa sus avances.</p>
       </div>
-      <button id="actualizar" type="button">Actualizar lista</button>
+      <button id="actualizar" class="secundario" type="button">
+        Actualizar lista
+      </button>
     </div>
 
-    <div class="altas" data-solo-administrador>
-        <details class="panel">
-        <summary>Registrar cliente</summary>
-
-        <form id="alta-cliente">
-            <fieldset>
-                <legend class="solo-lectores">Datos del cliente</legend>
-
-                <label class="campo">
-                    Nombre completo
-                    <input name="nombre" type="text" maxlength="100" required>
-                </label>
-
-                <label class="campo">
-                    DNI
-                    <input
-                        name="dni"
-                        type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]{8}"
-                        maxlength="8"
-                        required
-                    >
-                </label>
-
-                <label class="campo">
-                    Teléfono
-                    <input name="telefono" type="tel" maxlength="20" required>
-                </label>
-
-                <label class="campo">
-                    Correo electrónico (opcional)
-                    <input name="email" type="email" maxlength="100">
-                </label>
-
-                <button type="submit">Guardar cliente</button>
-            </fieldset>
-
-            <p role="status"></p>
-        </form>
-    </details>
-
-    <details class="panel">
-        <summary>Registrar equipo</summary>
-
-        <form id="alta-equipo">
-            <fieldset>
-                <legend class="solo-lectores">Datos del equipo</legend>
-
-                <label class="campo">
-                    DNI del propietario
-                    <input
-                        name="dni"
-                        type="text"
-                        inputmode="numeric"
-                        pattern="[0-9]{8}"
-                        maxlength="8"
-                        required
-                    >
-                </label>
-
-                <label class="campo">
-                    Tipo de equipo
-                    <select name="tipo" required>
-                        <option value="">Selecciona un tipo</option>
-                        <option value="laptop">Laptop</option>
-                        <option value="pc">PC</option>
-                        <option value="impresora">Impresora</option>
-                    </select>
-                </label>
-
-                <label class="campo">
-                    Marca
-                    <input name="marca" type="text" maxlength="50" required>
-                </label>
-
-                <label class="campo">
-                    Modelo
-                    <input name="modelo" type="text" maxlength="80" required>
-                </label>
-
-                <label class="campo">
-                    Número de serie (opcional)
-                    <input name="serie" type="text" maxlength="80">
-                </label>
-
-                <button type="submit">Guardar equipo</button>
-            </fieldset>
-
-            <p role="status"></p>
-        </form>
-    </details>
-</div>  
-
+    <div class="zona-creacion" data-solo-administrador>
     <section class="panel nueva-orden" aria-labelledby="titulo-nueva" data-solo-administrador>
   <h2 id="titulo-nueva">Nueva orden de servicio</h2>
 
@@ -169,7 +81,7 @@
             >
             </div>
 
-            <button id="buscar-cliente" type="button">
+            <button id="buscar-cliente" class="secundario" type="button">
                 Buscar cliente
             </button>
         </div>
@@ -222,6 +134,108 @@
     <p id="mensaje-creacion" role="status"></p>
         </form>
     </section>
+
+    <section class="altas" data-solo-administrador
+             aria-label="Altas de registros">
+      <input class="control-pestana" type="radio" name="pestana-alta"
+             id="pestana-cliente" checked>
+      <input class="control-pestana" type="radio" name="pestana-alta"
+             id="pestana-equipo">
+
+      <div class="barra-pestanas" role="group" aria-label="Tipo de registro">
+        <label for="pestana-cliente">Registrar cliente</label>
+        <label for="pestana-equipo">Registrar equipo</label>
+      </div>
+
+      <div class="pestana-vista" id="vista-cliente">
+        <form id="alta-cliente">
+            <fieldset>
+                <legend class="solo-lectores">Datos del cliente</legend>
+
+                <label class="campo">
+                    Nombre completo
+                    <input name="nombre" type="text" maxlength="100" required>
+                </label>
+
+                <label class="campo">
+                    DNI
+                    <input
+                        name="dni"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{8}"
+                        maxlength="8"
+                        required
+                    >
+                </label>
+
+                <label class="campo">
+                    Teléfono
+                    <input name="telefono" type="tel" maxlength="20" required>
+                </label>
+
+                <label class="campo">
+                    Correo electrónico (opcional)
+                    <input name="email" type="email" maxlength="100">
+                </label>
+
+                <button type="submit">Guardar cliente</button>
+            </fieldset>
+
+            <p role="status"></p>
+        </form>
+      </div>
+
+      <div class="pestana-vista" id="vista-equipo">
+        <form id="alta-equipo">
+            <fieldset>
+                <legend class="solo-lectores">Datos del equipo</legend>
+
+                <label class="campo">
+                    DNI del propietario
+                    <input
+                        name="dni"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{8}"
+                        maxlength="8"
+                        required
+                    >
+                </label>
+
+                <label class="campo">
+                    Tipo de equipo
+                    <select name="tipo" required>
+                        <option value="">Selecciona un tipo</option>
+                        <option value="laptop">Laptop</option>
+                        <option value="pc">PC</option>
+                        <option value="impresora">Impresora</option>
+                    </select>
+                </label>
+
+                <label class="campo">
+                    Marca
+                    <input name="marca" type="text" maxlength="50" required>
+                </label>
+
+                <label class="campo">
+                    Modelo
+                    <input name="modelo" type="text" maxlength="80" required>
+                </label>
+
+                <label class="campo">
+                    Número de serie (opcional)
+                    <input name="serie" type="text" maxlength="80">
+                </label>
+
+                <button type="submit">Guardar equipo</button>
+            </fieldset>
+
+            <p role="status"></p>
+        </form>
+      </div>
+    </section>
+    </div>
 
     <div class="distribucion">
       <section class="panel" aria-labelledby="titulo-lista">

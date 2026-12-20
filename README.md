@@ -89,6 +89,7 @@ backend/
 frontend/
   index.html               Estructura de la interfaz
   estilos.css              Estilos
+  favicon.svg              Icono de la aplicación
   acceso.js                Inicio y cierre de sesión
   app.js                   Interacción con la API
 
